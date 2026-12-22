@@ -15,6 +15,10 @@ import (
 
 const userAgent = "gasolinerabot/1.0 (+https://github.com/kevinpita/gasolinerabot)"
 
+type upstreamStatusError int
+
+func (e upstreamStatusError) Error() string { return fmt.Sprintf("upstream HTTP %d", e) }
+
 func getJSON(ctx context.Context, c *http.Client, url string, out any) error {
 	req, e := http.NewRequestWithContext(ctx, http.MethodGet, url, nil)
 	if e != nil {
@@ -27,8 +31,8 @@ func getJSON(ctx context.Context, c *http.Client, url string, out any) error {
 		return failure("upstream_http", e)
 	}
 	defer resp.Body.Close()
-	if resp.StatusCode != 200 {
-		return fmt.Errorf("upstream HTTP %d", resp.StatusCode)
+	if resp.StatusCode != http.StatusOK {
+		return upstreamStatusError(resp.StatusCode)
 	}
 	if err := json.NewDecoder(io.LimitReader(resp.Body, 32<<20)).Decode(out); err != nil {
 		return failure("upstream_json_decode", err)

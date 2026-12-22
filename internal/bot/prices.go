@@ -168,7 +168,7 @@ func digest(top []Ranking, radius float64, updated, label string) []string {
 	return chunks(header, blocks, "\n\n💡 Usa <b>/repostar</b> para saber si compensa ir a una de ellas.")
 }
 
-const officialURL = "https://sedeaplicaciones.minetur.gob.es/ServiciosRESTCarburantes/PreciosCarburantes/EstacionesTerrestres/"
+const officialURL = "https://energia.serviciosmin.gob.es/ServiciosRestCarburantes/PreciosCarburantes/EstacionesTerrestres/"
 
 type Snapshot struct {
 	Stations []Station

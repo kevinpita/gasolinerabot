@@ -77,6 +77,20 @@ func TestPricesCache(t *testing.T) {
 		t.Fatalf("%d requests", calls.Load())
 	}
 }
+func TestPriceFeedHTTPError(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		http.Error(w, "private response", http.StatusServiceUnavailable)
+	}))
+	defer srv.Close()
+	p := PriceSource{HTTP: srv.Client(), URL: srv.URL + "?token=secret"}
+	_, err := p.Fetch(t.Context())
+	if err == nil {
+		t.Fatal("accepted unavailable feed")
+	}
+	if got, want := safeError(err), "price_feed_fetch: upstream HTTP 503"; got != want {
+		t.Errorf("got %q, want %q", got, want)
+	}
+}
 func TestMalformedFeed(t *testing.T) {
 	for _, body := range []string{`{}`, `{"Fecha":"no","ListaEESSPrecio":[{}]}`, `{"Fecha":"14/09/2026","ListaEESSPrecio":[{"Latitud":"NaN","Longitud (WGS84)":"0"}]}`} {
 		srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { _, _ = io.WriteString(w, body) }))

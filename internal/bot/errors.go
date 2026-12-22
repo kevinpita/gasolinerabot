@@ -22,6 +22,10 @@ func (e *operationError) Error() string           { return e.Operation + ": " + 
 func (e *operationError) Unwrap() error           { return e.Cause }
 func failure(operation string, cause error) error { return &operationError{operation, cause} }
 func classifiedError(err error) string {
+	var status upstreamStatusError
+	if errors.As(err, &status) {
+		return status.Error()
+	}
 	var db *pgconn.PgError
 	if errors.As(err, &db) {
 		if len(db.Code) == 5 {
